@@ -161,6 +161,15 @@ jobs:
       - name: Run GameTest server
         run: |
           set +e
+          (
+            sleep 240
+            echo "=== WATCHDOG THREAD DUMP at 4m (the batch had not finished) ===" > thread-dump.log
+            for pid in $(pgrep java); do
+              echo "--- java pid $pid ---" >> thread-dump.log
+              jstack $pid >> thread-dump.log 2>&1
+            done
+            pkill -f runGameTestServer || true
+          ) &
           ./gradlew runGameTestServer --no-daemon 2>&1 | tee gametest.log
           echo "gradle exit code: $?" >> gametest.log
 
